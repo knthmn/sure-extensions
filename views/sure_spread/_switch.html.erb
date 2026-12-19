@@ -1,0 +1,11 @@
+<div class="flex items-center justify-end gap-2 mb-3 text-sm" role="group" aria-label="<%= t('sure_dashboard.accounting_basis') %>">
+  <% if periods && (periods.issues.any? || periods.estimated.any?) %>
+    <span class="text-xs text-secondary"><%= [periods.estimated.any? ? t('sure_dashboard.estimated', count: periods.estimated.size) : nil, periods.issues.any? ? t('sure_dashboard.unresolved', count: periods.issues.size) : nil].compact.join(' · ') %></span>
+  <% end %>
+  <div class="flex items-center gap-1 rounded-lg bg-surface-inset p-1">
+    <% %w[cash amortised].each do |basis| %>
+      <% active = basis == (periods ? 'amortised' : 'cash') %>
+      <%= button_to t("sure_dashboard.#{basis}"), dashboard_preferences_path, method: :patch, params: { sure_spread_mode: basis }, form: { data: { turbo: false } }, aria: { pressed: active }, class: class_names('rounded-md px-3 py-1 text-sm focus-ring', active ? 'bg-container text-primary font-medium shadow-border-xs' : 'text-secondary hover:text-primary cursor-pointer') %>
+    <% end %>
+  </div>
+</div>

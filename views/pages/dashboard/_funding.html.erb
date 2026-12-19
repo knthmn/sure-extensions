@@ -1,0 +1,14 @@
+<% if sankey_data[:funding][:links].any? %>
+  <section class="mx-4 mt-4 border-t border-secondary" id="period-funding">
+    <h3 class="py-3 text-sm font-medium text-primary">
+      <%= t('sure_dashboard.funding') %>
+      <span class="text-secondary ml-2 privacy-sensitive">
+        <%= t(sankey_data[:net_invested].negative? ? 'sure_dashboard.withdrawn' : 'sure_dashboard.invested') %>
+        <%= format_money Money.new(sankey_data[:net_invested].abs, Current.family.currency) %>
+      </span>
+    </h3>
+    <div class="w-full" style="height: 240px">
+      <%= render 'pages/dashboard/cashflow_sankey_chart', sankey_data: sankey_data[:funding], period: period %>
+    </div>
+  </section>
+<% end %>

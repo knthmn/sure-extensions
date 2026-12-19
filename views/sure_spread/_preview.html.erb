@@ -1,0 +1,10 @@
+<div class="text-sm text-secondary px-3 py-2" data-spread-preview>
+  <% if range %>
+    <% days = (range.end - range.begin).to_i + 1 %>
+    <div class="font-medium text-primary"><%= t(estimated ? 'sure_dashboard.estimated_coverage' : 'sure_dashboard.coverage') %></div>
+    <div><%= format_date(range.begin) %> – <%= format_date(range.end) %></div>
+    <span class="privacy-sensitive"><%= t('sure_dashboard.daily_average', days: t('sure_dashboard.day', count: days), amount: format_money(Money.new(entry.amount.abs / days, entry.currency))) %></span>
+  <% else %>
+    <%= t('sure_dashboard.missing') %>
+  <% end %>
+</div>

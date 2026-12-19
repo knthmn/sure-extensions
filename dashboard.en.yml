@@ -1,0 +1,29 @@
+en:
+  sure_dashboard:
+    activity: Income & Expenses
+    income: Income
+    expenses: Expenses
+    surplus: Surplus
+    deficit: Deficit
+    invested: Invested
+    withdrawn: Withdrawn
+    net_outflow: Net outflow
+    net_inflow: Net inflow
+    existing_cash: Existing cash
+    cash_increase: Cash increase
+    funding: Investment funding
+    savings_rate: Savings rate
+    empty: No %{side} in this period.
+    cash: Cash
+    amortised: Amortised
+    accounting_basis: Accounting basis
+    amortised_amounts: Amortised amounts
+    estimated: '%{count} estimated'
+    unresolved: '%{count} unresolved (cash)'
+    coverage: Amortisation
+    estimated_coverage: Amortisation (estimated)
+    daily_average: '%{days} · %{amount} per day on average'
+    day:
+      one: 1 day
+      other: '%{count} days'
+    missing: Amortisation unresolved. Check the dates, matching key or fallback duration. Reports use the payment date.

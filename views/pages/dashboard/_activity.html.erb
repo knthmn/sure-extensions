@@ -1,0 +1,33 @@
+<% net = (income[:total].to_d - expenses[:total].to_d).round(2) %>
+<% sides = {'expenses' => expenses, 'income' => income} %>
+<div id="period-activity" class="space-y-4 @container">
+  <div class="grid grid-cols-1 @2xl:grid-cols-3 gap-3 px-4">
+    <% [['Income', income[:total]], ['Expenses', expenses[:total]], [net.negative? ? 'Deficit' : 'Surplus', net]].each_with_index do |(label,value),index| %>
+      <div class="rounded-lg bg-container-inset p-3">
+        <div class="text-sm text-secondary"><%= t("sure_dashboard.#{label.downcase}") %></div>
+        <div class="flex flex-wrap items-center gap-2 privacy-sensitive">
+          <span class="text-lg font-medium <%= index == 2 ? (net.negative? ? 'text-destructive' : 'text-success') : 'text-primary' %>"><%= format_money Money.new(value, income[:currency]) %></span>
+          <% if index == 2 && income[:total].positive? %>
+            <span class="text-xs text-secondary" title="<%= t('sure_dashboard.savings_rate') %>"><%= number_to_percentage(net * 100 / income[:total].to_d, precision: 1) %></span>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+  <%= render DS::Tabs.new(active_tab: expenses[:categories].any? ? 'period-expenses' : 'period-income') do |tabs| %>
+    <% tabs.with_nav(classes: 'mx-4') do |nav| %>
+      <% sides.each_key do |side| %>
+        <% nav.with_btn(id: "period-#{side}", label: t("sure_dashboard.#{side}")) %>
+      <% end %>
+    <% end %>
+    <% sides.each do |side,data| %>
+      <% tabs.with_panel(tab_id: "period-#{side}") do %>
+        <% if data[:categories].any? %>
+          <%= render 'pages/dashboard/outflows_donut', outflows_data: data.merge(side: side), period: period %>
+        <% else %>
+          <p class="p-4 text-sm text-secondary"><%= t('sure_dashboard.empty', side: t("sure_dashboard.#{side}").downcase) %></p>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>
