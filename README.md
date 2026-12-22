@@ -6,6 +6,8 @@ Three optional extensions for self-hosted [Sure](https://github.com/we-promise/s
 - [Amortisation](#spread-a-payment) (`spread`): spread payments and reimbursements across reporting periods without changing the ledger.
 - [Portfolio](#portfolio-returns) (`xirr`): compare returns in the holding’s currency and your reporting currency.
 
+It also includes an optional [Yahoo Finance fix](#yahoo-finance-prices) for ASX and rate-limited price updates.
+
 Tested with [Sure 2026.12.9](https://github.com/we-promise/sure/commit/11516da1e529cd6d335cc74040d152585cdf84a2) only. These unofficial Rails overrides need no custom image or database migration. Screenshots use fictional data.
 
 ## Home
@@ -96,6 +98,16 @@ docker compose up -d --no-deps --force-recreate web
 - **Verify:** check the switch and charts on Home. Enable Sure’s preview features for Plan and Portfolio.
 - **Update:** test each Sure upgrade against the extensions. Recreate the web service after changing code or settings.
 - **Uninstall:** remove both mounts and any extension settings, then recreate the web service. Annotations remain as plain text.
+
+### Yahoo Finance prices
+
+`lib/yahoo_prices.rb` is a separate fix for Sure 2026.12.9. It avoids rate limiting caused by Sure’s browser user agent, adds the `.AX` suffix for ASX securities and ignores prices from sessions that have not closed.
+
+Mount it into both the web and worker services, then select Yahoo Finance as the price provider for each security:
+
+```yaml
+- ./sure-extensions/lib/yahoo_prices.rb:/rails/config/initializers/sure_yahoo_prices.rb:ro
+```
 
 ## Development
 

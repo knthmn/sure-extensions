@@ -4,6 +4,7 @@ require "date"
 require_relative "../lib/periods"
 require_relative "../lib/report"
 require_relative "../lib/flows"
+require_relative "../lib/yahoo_prices"
 
 class IncomeStatement
   module Sankey
@@ -85,6 +86,51 @@ class ExtensionsTest < Minitest::Test
     assert_equal 1, report.send(:rate_on, rates, DAY - 1)
     assert_equal 1, report.send(:rate_on, rates, DAY + 2)
     assert_equal 2, report.send(:rate_on, rates, DAY + 3)
+  end
+
+  def chart(type = "ETF")
+    {
+      "chart" => {
+        "result" => [
+          {
+            "meta" => {
+              "instrumentType" => type,
+              "currentTradingPeriod" => {
+                "regular" => {
+                  "start" => 1_000,
+                  "end" => 2_000
+                }
+              }
+            },
+            "timestamp" => [500, 1_000, 1_500],
+            "indicators" => {
+              "quote" => [{ "close" => [1.0, nil, 2.0] }]
+            }
+          }
+        ]
+      }
+    }
+  end
+
+  def closes(data, now)
+    SureYahooPrices.closed_sessions(data, now: Time.at(now)).dig(
+      "chart",
+      "result",
+      0,
+      "indicators",
+      "quote",
+      0,
+      "close"
+    )
+  end
+
+  def test_open_session_is_not_a_close
+    assert_equal [1.0, nil, nil], closes(chart, 1_600)
+    assert_equal [1.0, nil, nil], closes(chart, 2_100)
+    assert_equal [1.0, nil, 2.0], closes(chart, 3_800)
+    assert_equal [1.0, nil, 2.0], closes(chart("CURRENCY"), 1_600)
+    empty = { "chart" => { "result" => nil } }
+    assert_equal empty, SureYahooPrices.closed_sessions(empty)
   end
 
   def test_net_funding
